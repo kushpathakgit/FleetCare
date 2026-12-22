@@ -1,0 +1,73 @@
+{
+  "title": "FleetCare Operations Dashboard",
+  "uid": "fleetcare-ops",
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "15s",
+  "panels": [
+    {
+      "id": 1,
+      "title": "HTTP Request Rate (req/s)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "targets": [
+        { "expr": "sum(rate(http_server_requests_seconds_count[1m])) by (status)", "legendFormat": "HTTP {{status}}" }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "HTTP Request Latency p95 (s)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "targets": [
+        { "expr": "histogram_quantile(0.95, sum(rate(http_server_requests_seconds_bucket[5m])) by (le, uri))", "legendFormat": "p95 {{uri}}" }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Outbox Backlog (Pending Events)",
+      "type": "stat",
+      "gridPos": { "h": 6, "w": 6, "x": 0, "y": 8 },
+      "targets": [{ "expr": "fleetcare_outbox_backlog" }]
+    },
+    {
+      "id": 4,
+      "title": "Outbox Published vs Failed",
+      "type": "timeseries",
+      "gridPos": { "h": 6, "w": 9, "x": 6, "y": 8 },
+      "targets": [
+        { "expr": "rate(fleetcare_outbox_events_total[5m])", "legendFormat": "{{outcome}}" }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Dashboard Redis Cache Hits vs Misses",
+      "type": "timeseries",
+      "gridPos": { "h": 6, "w": 9, "x": 15, "y": 8 },
+      "targets": [
+        { "expr": "rate(fleetcare_cache_dashboard_total[5m])", "legendFormat": "{{result}}" }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Kafka Consumer Events Processed vs Failed",
+      "type": "timeseries",
+      "gridPos": { "h": 7, "w": 12, "x": 0, "y": 14 },
+      "targets": [
+        { "expr": "rate(fleetcare_kafka_consumer_events_total[5m])", "legendFormat": "{{outcome}}" }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "HikariCP Active DB Connections",
+      "type": "timeseries",
+      "gridPos": { "h": 7, "w": 12, "x": 12, "y": 14 },
+      "targets": [
+        { "expr": "hikaricp_connections_active", "legendFormat": "active" },
+        { "expr": "hikaricp_connections_idle", "legendFormat": "idle" },
+        { "expr": "hikaricp_connections_pending", "legendFormat": "pending" }
+      ]
+    }
+  ]
+}
