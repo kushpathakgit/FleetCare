@@ -3,18 +3,52 @@ name: Build & Deploy to AWS EC2
 on:
   workflow_dispatch:
   push:
-    tags: [ 'v*' ]
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fleetcare-production-deploy
+  cancel-in-progress: false
 
 env:
   AWS_REGION: ap-south-1
+  ECR_BACKEND_REPO: fleetcare-backend
+  ECR_FRONTEND_REPO: fleetcare-frontend
 
 jobs:
   publish-and-deploy:
     name: Build, Push ECR & Deploy
     runs-on: ubuntu-latest
-    if: ${{ secrets.AWS_ACCESS_KEY_ID != '' && secrets.EC2_HOST != '' }}
     steps:
-      - uses: actions/checkout@v4
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate required AWS and EC2 configuration
+        id: check-config
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+          EC2_USER: ${{ secrets.EC2_USER }}
+          EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+        run: |
+          missing=""
+          [ -z "$AWS_ACCESS_KEY_ID" ] && missing="$missing AWS_ACCESS_KEY_ID"
+          [ -z "$AWS_SECRET_ACCESS_KEY" ] && missing="$missing AWS_SECRET_ACCESS_KEY"
+          [ -z "$EC2_HOST" ] && missing="$missing EC2_HOST"
+          [ -z "$EC2_USER" ] && missing="$missing EC2_USER"
+          [ -z "$EC2_SSH_KEY" ] && missing="$missing EC2_SSH_KEY"
+
+          if [ -n "$missing" ]; then
+            echo "::error::Missing required GitHub repository secret(s):$missing. Configure them under Settings -> Secrets and variables -> Actions before deploying."
+            echo "Deployment aborted: missing required configuration:$missing"
+            exit 1
+          fi
+
+          echo "All required AWS and EC2 secrets are configured."
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
@@ -27,33 +61,47 @@ jobs:
         id: login-ecr
         uses: aws-actions/amazon-ecr-login@v2
 
+      - name: Resolve image tag
+        id: image-tag
+        run: |
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            echo "tag=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Build and push backend image
         env:
           REGISTRY: ${{ steps.login-ecr.outputs.registry }}
-          TAG: ${{ github.sha }}
+          TAG: ${{ steps.image-tag.outputs.tag }}
         run: |
-          docker build -t $REGISTRY/fleetcare-backend:$TAG -t $REGISTRY/fleetcare-backend:latest ./backend
-          docker push $REGISTRY/fleetcare-backend:$TAG
-          docker push $REGISTRY/fleetcare-backend:latest
+          docker build -t "$REGISTRY/$ECR_BACKEND_REPO:$TAG" -t "$REGISTRY/$ECR_BACKEND_REPO:latest" ./backend
+          docker push "$REGISTRY/$ECR_BACKEND_REPO:$TAG"
+          docker push "$REGISTRY/$ECR_BACKEND_REPO:latest"
 
       - name: Build and push frontend image
         env:
           REGISTRY: ${{ steps.login-ecr.outputs.registry }}
-          TAG: ${{ github.sha }}
+          TAG: ${{ steps.image-tag.outputs.tag }}
         run: |
-          docker build --build-arg VITE_API_BASE_URL=/api/v1 -t $REGISTRY/fleetcare-frontend:$TAG -t $REGISTRY/fleetcare-frontend:latest ./frontend
-          docker push $REGISTRY/fleetcare-frontend:$TAG
-          docker push $REGISTRY/fleetcare-frontend:latest
+          docker build --build-arg VITE_API_BASE_URL=/api/v1 -t "$REGISTRY/$ECR_FRONTEND_REPO:$TAG" -t "$REGISTRY/$ECR_FRONTEND_REPO:latest" ./frontend
+          docker push "$REGISTRY/$ECR_FRONTEND_REPO:$TAG"
+          docker push "$REGISTRY/$ECR_FRONTEND_REPO:latest"
 
-      - name: Deploy over SSH
+      - name: Deploy to EC2 over SSH
         uses: appleboy/ssh-action@v1.2.0
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          IMAGE_TAG: ${{ steps.image-tag.outputs.tag }}
         with:
           host: ${{ secrets.EC2_HOST }}
           username: ${{ secrets.EC2_USER }}
           key: ${{ secrets.EC2_SSH_KEY }}
+          envs: AWS_REGION,ECR_REGISTRY,ECR_BACKEND_REPO,ECR_FRONTEND_REPO,IMAGE_TAG
           script: |
+            set -euo pipefail
             cd /opt/fleetcare
-            aws ecr get-login-password --region ${{ env.AWS_REGION }} | docker login --username AWS --password-stdin ${{ steps.login-ecr.outputs.registry }}
-            docker compose -f docker-compose.prod.yml pull
-            docker compose -f docker-compose.prod.yml up -d
+            aws ecr get-login-password --region "$AWS_REGION" | docker login --username AWS --password-stdin "$ECR_REGISTRY"
+            ECR_REGISTRY="$ECR_REGISTRY" ECR_BACKEND_REPO="$ECR_BACKEND_REPO" ECR_FRONTEND_REPO="$ECR_FRONTEND_REPO" IMAGE_TAG="$IMAGE_TAG" docker compose -f docker-compose.prod.yml pull backend frontend
+            ECR_REGISTRY="$ECR_REGISTRY" ECR_BACKEND_REPO="$ECR_BACKEND_REPO" ECR_FRONTEND_REPO="$ECR_FRONTEND_REPO" IMAGE_TAG="$IMAGE_TAG" docker compose -f docker-compose.prod.yml up -d
             docker image prune -f
