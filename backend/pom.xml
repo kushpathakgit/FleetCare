@@ -121,10 +121,18 @@
             <artifactId>spring-kafka</artifactId>
         </dependency>
 
-        <!-- Spring AI (OpenAI-compatible Chat & Embeddings + PDF Document Reader) -->
+        <!-- Spring AI (Google GenAI Gemini Chat + Embeddings, Ollama Chat, PDF Document Reader) -->
         <dependency>
             <groupId>org.springframework.ai</groupId>
-            <artifactId>spring-ai-starter-model-openai</artifactId>
+            <artifactId>spring-ai-starter-model-google-genai</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-starter-model-google-genai-embedding</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-starter-model-ollama</artifactId>
         </dependency>
         <dependency>
             <groupId>org.springframework.ai</groupId>
@@ -196,11 +204,11 @@
             <version>${rest-assured.version}</version>
             <scope>test</scope>
         </dependency>
+        <!-- Required at runtime by spring-ai-pdf-document-reader (prevents test-scope shadowing) -->
         <dependency>
             <groupId>org.apache.pdfbox</groupId>
             <artifactId>pdfbox</artifactId>
             <version>${pdfbox.version}</version>
-            <scope>test</scope>
         </dependency>
     </dependencies>
 

@@ -54,7 +54,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "fleetcare.maintenance.scheduler-enabled=false",
         "fleetcare.kafka.outbox.enabled=false",
         "fleetcare.ai.enabled=false",
-        "spring.ai.openai.api-key=not-configured",
+        "spring.ai.model.chat=google-genai",
+        "spring.ai.google.genai.api-key=not-configured",
+        "spring.ai.model.embedding=none",
+        "spring.ai.model.embedding.text=google-genai",
+        "spring.ai.google.genai.embedding.api-key=not-configured",
         "fleetcare.storage.provider=local",
         "fleetcare.storage.local-dir=./target/test-uploads"
 })

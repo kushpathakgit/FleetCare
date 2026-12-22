@@ -61,9 +61,16 @@ public class RagAssistantService {
     public RagAnswer ask(UUID organizationId, String question) {
         EmbeddingModel embeddingModel = embeddingModelProvider.getIfAvailable();
         ChatModel chatModel = chatModelProvider.getIfAvailable();
-        if (!properties.isConfigured() || embeddingModel == null || chatModel == null) {
+        if (!properties.isEmbeddingConfigured() || embeddingModel == null) {
             throw new ServiceUnavailableException(
-                    "AI provider is not configured. Set AI_ENABLED=true and SPRING_AI_OPENAI_API_KEY to use the manual assistant."
+                    "AI embedding provider '" + properties.getEmbeddingProvider()
+                            + "' is not configured. Set AI_ENABLED=true and GEMINI_API_KEY to enable RAG manual search."
+            );
+        }
+        if (!properties.isChatConfigured() || chatModel == null) {
+            throw new ServiceUnavailableException(
+                    "AI chat provider '" + properties.getProvider()
+                            + "' is not configured. Set AI_ENABLED=true and configure GEMINI_API_KEY (for google-genai) or OLLAMA_BASE_URL (for ollama)."
             );
         }
 

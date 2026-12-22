@@ -41,7 +41,7 @@ docker compose up --build
 | Prometheus | http://localhost:9090 |
 | Grafana | http://localhost:3001 |
 
-Optional Spring AI configuration: set `AI_ENABLED=true` and `SPRING_AI_OPENAI_API_KEY` (works with OpenAI, Groq, Gemini OpenAI-compat, or local Ollama via `SPRING_AI_OPENAI_BASE_URL`). Core FleetCare workflows run cleanly with `AI_ENABLED=false`.
+Optional Spring AI configuration: set `AI_ENABLED=true` and choose `AI_PROVIDER=google-genai` (default, `GEMINI_API_KEY` + `gemini-3.5-flash-lite`) or `AI_PROVIDER=ollama` (`OLLAMA_BASE_URL=http://host.docker.internal:11434` + `gemma4:latest`). RAG embeddings use Google GenAI `gemini-embedding-001` (1536 dims) separately from chat. See [`docs/AI_CONFIGURATION.md`](docs/AI_CONFIGURATION.md). Core FleetCare workflows run cleanly with `AI_ENABLED=false`.
 
 ---
 

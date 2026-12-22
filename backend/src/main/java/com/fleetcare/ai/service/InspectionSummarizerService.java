@@ -48,9 +48,10 @@ public class InspectionSummarizerService {
 
     public InspectionSummaryResult summarize(String observations) {
         ChatModel chatModel = chatModelProvider.getIfAvailable();
-        if (!properties.isConfigured() || chatModel == null) {
+        if (!properties.isChatConfigured() || chatModel == null) {
             throw new ServiceUnavailableException(
-                    "AI provider is not configured. Set AI_ENABLED=true and SPRING_AI_OPENAI_API_KEY to enable inspection summarization."
+                    "AI chat provider '" + properties.getProvider()
+                            + "' is not configured. Set AI_ENABLED=true and configure GEMINI_API_KEY (for google-genai) or OLLAMA_BASE_URL (for ollama)."
             );
         }
 

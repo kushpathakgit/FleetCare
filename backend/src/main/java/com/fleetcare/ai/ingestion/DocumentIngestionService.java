@@ -73,9 +73,10 @@ public class DocumentIngestionService {
             doc.setPageCount(pages.size());
 
             EmbeddingModel embeddingModel = embeddingModelProvider.getIfAvailable();
-            if (!properties.isConfigured() || embeddingModel == null) {
+            if (!properties.isEmbeddingConfigured() || embeddingModel == null) {
                 throw new IllegalStateException(
-                        "AI embedding provider not configured. Set AI_ENABLED=true and SPRING_AI_OPENAI_API_KEY to ingest manuals."
+                        "AI embedding provider '" + properties.getEmbeddingProvider()
+                                + "' not configured. Set AI_ENABLED=true and GEMINI_API_KEY to ingest manuals."
                 );
             }
 

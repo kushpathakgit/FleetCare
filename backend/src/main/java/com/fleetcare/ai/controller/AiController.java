@@ -51,7 +51,11 @@ public class AiController {
         }
         return ResponseEntity.ok(Map.of(
                 "enabled", properties.isEnabled(),
+                "provider", properties.getProvider(),
                 "configured", properties.isConfigured(),
+                "chatConfigured", properties.isChatConfigured(),
+                "embeddingProvider", properties.getEmbeddingProvider(),
+                "embeddingConfigured", properties.isEmbeddingConfigured(),
                 "rateLimitPerMinute", properties.getRateLimitPerMinute(),
                 "indexedChunks", indexedChunks
         ));

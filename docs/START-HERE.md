@@ -73,7 +73,8 @@ Open these files in order:
 ---
 
 ## Step 3 — Read Next for Interviews
-1. [Implementation Walkthrough](interview/implementation-walkthrough.md) — Exact class-by-class execution traces.
-2. [Architecture Explanation](interview/architecture-explanation.md) — How to pitch FleetCare in 2 minutes.
-3. [Trade-offs & Limitations](interview/tradeoffs-and-limitations.md) — Honest engineering depth.
-4. [Java Backend Q&A](interview/java-backend-questions.md) + [Kafka Q&A](interview/kafka-questions.md) + [Spring AI Q&A](interview/spring-ai-questions.md).
+1. [AI Configuration Guide](AI_CONFIGURATION.md) — Gemini vs. Ollama setup, provider switching, and RAG embedding compatibility.
+2. [Implementation Walkthrough](interview/implementation-walkthrough.md) — Exact class-by-class execution traces.
+3. [Architecture Explanation](interview/architecture-explanation.md) — How to pitch FleetCare in 2 minutes.
+4. [Trade-offs & Limitations](interview/tradeoffs-and-limitations.md) — Honest engineering depth.
+5. [Java Backend Q&A](interview/java-backend-questions.md) + [Kafka Q&A](interview/kafka-questions.md) + [Spring AI Q&A](interview/spring-ai-questions.md).
